@@ -36,7 +36,7 @@ La soute a une capacité limitée (25 unités au départ, jusqu’à 85 unités 
 
 ### Univers torique
 
-Le secteur mesure 4 400 × 3 200 unités. Tous ses bords sont reliés au bord opposé : le vaisseau, les météores, les éclats, les tirs, la caméra, la grille et les nébuleuses se raccordent sans couture. Le marqueur de Kepler-7 et la carte indiquent toujours le chemin le plus court à travers le tore.
+Le secteur mesure 4 400 × 3 200 unités. Tous ses bords sont reliés au bord opposé : le vaisseau, les météores, les éclats, les tirs, la caméra et les nébuleuses se raccordent sans couture. Le marqueur de Kepler-7 et la carte indiquent toujours le chemin le plus court à travers le tore.
 
 ## Commandes
 
@@ -69,7 +69,7 @@ La manette est lue à chaque image ; elle peut être branchée ou débranchée e
 
 ## Fonctionnalités
 
-- Rendu WebGL : fond spatial procédural et périodique (étoiles, nébuleuses, grille), formes et halos lumineux, particules, tremblement de caméra.
+- Rendu WebGL : fond spatial procédural et périodique (étoiles, nébuleuses), formes et halos lumineux, particules, tremblement de caméra.
 - Station animée : anneau orbital, bras rotatifs, modules et balises.
 - Trois minerais avec prix, dureté, rendement et apparence propres ; les zones éloignées contiennent davantage d’éther.
 - Météores destructibles avec indicateur d’intégrité, éclats aimantés et soute plafonnée.

@@ -584,14 +584,6 @@
     ctx.fillStyle = radarBg;
     ctx.fillRect(0, 0, RW, RH);
 
-    // Grille du secteur (une maille = 200 u).
-    ctx.strokeStyle = 'rgba(102,227,255,0.075)';
-    ctx.lineWidth = 1;
-    ctx.beginPath();
-    for (let gx = 200; gx < W; gx += 200) { const x = (gx / W) * RW; ctx.moveTo(x, 0); ctx.lineTo(x, RH); }
-    for (let gy = 200; gy < H; gy += 200) { const y = (gy / H) * RH; ctx.moveTo(0, y); ctx.lineTo(RW, y); }
-    ctx.stroke();
-
     // Éclats de minerai en vol.
     ctx.fillStyle = 'rgba(255,205,130,0.65)';
     for (let i = 0; i < world.chunks.length; i++) {
