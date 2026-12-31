@@ -71,7 +71,7 @@
     cam: { x: STATION_X, y: STATION_Y },
     view: { halfW: 900, halfH: 520, aspect: 16 / 9 },
     shake: 0, shakeX: 0, shakeY: 0,
-    meteors: [], chunks: [], projectiles: [], particles: [], respawnTimers: [],
+    meteors: [], chunks: [], projectiles: [], particles: [], dust: [], respawnTimers: [],
     fullAnnounced: false,
     shipBlink: 0
   };
@@ -97,7 +97,9 @@
     boltGlow: hex('#4fd8ff'),
     boltCore: hex('#ffffff'),
     thrustHot: hex('#ffb454'),
-    thrustBoost: hex('#7fe9ff')
+    thrustBoost: hex('#7fe9ff'),
+    dustCool: hex('#a8c9ea'),
+    dustWarm: hex('#f0d9b4')
   };
 
   function getStats() {
@@ -259,6 +261,68 @@
     }
   }
 
+  // ---------- Poussière spatiale ----------
+  // Couche de grains lents : le passage des objets les entraîne dans leur sillage.
+  const DUST_COUNT = 900;
+
+  function initDust() {
+    world.dust.length = 0;
+    for (let i = 0; i < DUST_COUNT; i++) {
+      world.dust.push({
+        x: rand(0, W), y: rand(0, H), vx: 0, vy: 0,
+        size: rand(2.4, 6.5), alpha: rand(0.16, 0.5),
+        tw: rand(0, TAU), sp: rand(0.6, 2.1), warm: Math.random() < 0.22
+      });
+    }
+  }
+
+  function pushDust(x, y, vx, vy, radius, strength, dt) {
+    const r2 = radius * radius;
+    const gain = strength * dt;
+    for (let i = 0; i < world.dust.length; i++) {
+      const d = world.dust[i];
+      const dx = wrapDelta(d.x - x, W);
+      const dy = wrapDelta(d.y - y, H);
+      const d2 = dx * dx + dy * dy;
+      if (d2 >= r2) continue;
+      const f = 1 - Math.sqrt(d2) / radius;
+      const g = gain * f * f;
+      d.vx += (vx - d.vx) * g;
+      d.vy += (vy - d.vy) * g;
+    }
+  }
+
+  function updateDust(dt) {
+    if (world.mode === 'space') {
+      const s = world.ship;
+      pushDust(s.x, s.y, s.vx, s.vy, s.boosting ? 270 : 170, 5.5, dt);
+    }
+    for (let i = 0; i < world.meteors.length; i++) {
+      const m = world.meteors[i];
+      pushDust(m.x, m.y, m.vx, m.vy, m.r * 2.4, 3.4, dt);
+    }
+    for (let i = 0; i < world.chunks.length; i++) {
+      const c = world.chunks[i];
+      pushDust(c.x, c.y, c.vx, c.vy, 80, 3.2, dt);
+    }
+    for (let i = 0; i < world.projectiles.length; i++) {
+      const p = world.projectiles[i];
+      pushDust(p.x, p.y, p.vx, p.vy, 60, 4.5, dt);
+    }
+    const k = Math.exp(-1.35 * dt);
+    const t = world.bgTime;
+    for (let i = 0; i < world.dust.length; i++) {
+      const d = world.dust[i];
+      // Courant lent de fond : après une perturbation, la poussière reprend sa dérive.
+      const ax = Math.cos(d.y * 0.0029 + t * 0.17) * 9;
+      const ay = Math.sin(d.x * 0.0023 + t * 0.13) * 9;
+      d.vx = ax + (d.vx - ax) * k;
+      d.vy = ay + (d.vy - ay) * k;
+      d.x = wrap(d.x + d.vx * dt, W);
+      d.y = wrap(d.y + d.vy * dt, H);
+    }
+  }
+
   // ---------- Météores ----------
   function pickMeteorType(distStation) {
     const far = clamp((distStation - 650) / 1400, 0, 1);
@@ -380,6 +444,7 @@
     world.chunks.length = 0;
     world.projectiles.length = 0;
     world.particles.length = 0;
+    initDust();
     world.respawnTimers.length = 0;
     world.station.angle = 0;
     world.time = 0;
@@ -933,6 +998,9 @@
       p.x = wrap(p.x + p.vx * dt, W);
       p.y = wrap(p.y + p.vy * dt, H);
     }
+
+    // Poussière spatiale entraînée par les objets en mouvement.
+    updateDust(dt);
 
     world.shake = Math.max(0, world.shake - dt * 24);
     updateCamera(dt);
@@ -1552,6 +1620,18 @@
     r.setAdditive(false);
   }
 
+  function drawDust(r) {
+    r.setAdditive(true);
+    for (let i = 0; i < world.dust.length; i++) {
+      const d = world.dust[i];
+      const dx = dxAt(d.x), dy = dyAt(d.y);
+      if (Math.abs(dx) > rs.halfW + 20 || Math.abs(dy) > rs.halfH + 20) continue;
+      const tw = 0.7 + 0.3 * Math.sin(world.bgTime * d.sp + d.tw);
+      r.draw(M.circleLow, dx, dy, d.size, d.size, 0, 3, d.warm ? COL.dustWarm : COL.dustCool, null, 0, 0, d.alpha * tw);
+    }
+    r.setAdditive(false);
+  }
+
   function drawParticles(r) {
     r.setAdditive(true);
     for (let i = 0; i < world.particles.length; i++) {
@@ -1578,6 +1658,7 @@
     drawStation(r);
     drawChunks(r);
     drawMeteors(r);
+    drawDust(r);
     if (world.mode === 'space' || world.mode === 'paused') {
       drawTractorRing(r);
       drawProjectiles(r);
@@ -1621,6 +1702,7 @@
     world.station.angle += dt * 0.06;
     driftMeteors(dt);
     fadeParticles(dt);
+    updateDust(dt);
     if (world.mode === 'title') {
       world.cam.x = wrap(STATION_X + Math.cos(world.bgTime * 0.05) * 170, W);
       world.cam.y = wrap(STATION_Y + Math.sin(world.bgTime * 0.07) * 110, H);

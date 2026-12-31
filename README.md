@@ -69,7 +69,7 @@ La manette est lue à chaque image ; elle peut être branchée ou débranchée e
 
 ## Fonctionnalités
 
-- Rendu WebGL : fond spatial procédural et périodique (étoiles, nébuleuses), formes et halos lumineux, particules, tremblement de caméra.
+- Rendu WebGL : fond spatial procédural et périodique (étoiles, nébuleuses), formes et halos lumineux, particules, poussière spatiale entraînée par le sillage du vaisseau, des météores et des tirs, tremblement de caméra.
 - Station animée : anneau orbital, bras rotatifs, modules et balises.
 - Trois minerais avec prix, dureté, rendement et apparence propres ; les zones éloignées contiennent davantage d’éther.
 - Météores destructibles avec indicateur d’intégrité, éclats aimantés et soute plafonnée.
