@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#040812">
+  <title>Astro-Mineur — Ceinture de Kepler-7</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <canvas id="gl" aria-label="Vue du secteur spatial"></canvas>
+
+  <!-- Interface en vol -->
+  <div id="hud" class="hidden" aria-hidden="true">
+    <section id="statusPanel" class="hud-panel" aria-label="État du vaisseau">
+      <div class="hud-brand">
+        <span class="brand-dot"></span>
+        <span>ASTRO-MINEUR</span>
+        <span class="sector">KEPLER-7</span>
+      </div>
+      <div class="bars">
+        <div class="bar-row">
+          <span>Coque</span>
+          <div class="bar hull" id="barHull"><i id="hullBar"></i></div>
+          <span class="bar-val" id="hullVal">100 / 100</span>
+        </div>
+        <div class="bar-row">
+          <span>Carburant</span>
+          <div class="bar fuel" id="barFuel"><i id="fuelBar"></i></div>
+          <span class="bar-val" id="fuelVal">70 / 70</span>
+        </div>
+        <div class="bar-row">
+          <span>Soute</span>
+          <div class="bar cargo" id="barCargo"><i id="cargoBar"></i></div>
+          <span class="bar-val" id="cargoVal">0 / 25 u</span>
+        </div>
+      </div>
+      <div class="cargo-break" id="cargoBreak">Soute vide</div>
+      <div class="hud-wallet">
+        <span class="wallet-label">Crédits</span>
+        <strong id="creditsVal">0 cr</strong>
+      </div>
+    </section>
+
+    <section id="radarPanel" class="hud-panel" aria-label="Carte du secteur">
+      <div class="radar-head"><span>Carte torique</span><span class="radar-tag">4,4 × 3,2 km</span></div>
+      <div class="radar-wrap"><canvas id="radar" width="344" height="250"></canvas></div>
+      <div class="radar-foot">
+        <span class="radar-legend"><i class="dot fer"></i>Fer <i class="dot titane"></i>Titane <i class="dot ether"></i>Éther</span>
+        <button id="soundBtn" class="icon-btn" type="button" title="Activer ou couper le son">Son · oui</button>
+      </div>
+    </section>
+
+    <div id="stationMarker" class="station-marker" aria-hidden="true">
+      <span class="marker-pin"></span>
+      <span class="marker-label" id="markerLabel">KEPLER-7</span>
+    </div>
+
+    <div id="controlsBar" class="controls-bar" aria-hidden="true">
+      <span class="ctrl"><kbd>ZQSD</kbd><span>/</span><kbd>WASD</kbd><span>Piloter</span></span>
+      <span class="ctrl"><kbd>Espace</kbd><span>Tirer</span></span>
+      <span class="ctrl"><kbd>Maj</kbd><span>Postcombustion</span></span>
+      <span class="ctrl"><kbd>E</kbd><span>Accoster</span></span>
+      <span class="ctrl"><kbd>Manette</kbd><span>Stick : piloter · A : tirer · X : accoster · Start : pause</span></span>
+      <span class="ctrl"><kbd>Échap</kbd><span>Pause</span></span>
+    </div>
+
+    <button id="towAlert" class="tow-alert hidden" type="button">
+      <span class="tow-mark">!</span>
+      <span>Carburant épuisé — remorquage d’urgence <kbd>R</kbd> · 25 % de cargaison perdue</span>
+    </button>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <!-- Écran titre -->
+  <div id="titleOverlay" class="overlay title-overlay" role="dialog" aria-modal="true" aria-labelledby="gameTitle">
+    <div class="title-shell">
+      <p class="eyebrow">Station Kepler-7 · Ceinture sans fin</p>
+      <h1 class="title-logo" id="gameTitle">ASTRO<span>-</span>MINEUR</h1>
+      <p class="title-lead">Brisez les météores, récoltez leurs minerais et revenez les vendre à la station. L’espace est un tore : chaque bord mène au bord opposé.</p>
+
+      <div class="feature-grid">
+        <article class="feature">
+          <span class="feature-num">01</span>
+          <h3>Extraire</h3>
+          <p>Détruisez les météores avec la foreuse à plasma. Les éclats sont attirés par votre champ tracteur.</p>
+        </article>
+        <article class="feature">
+          <span class="feature-num">02</span>
+          <h3>Échanger</h3>
+          <p>Vendez fer, titane et éther au comptoir de Kepler-7. Remplissez le réservoir et réparez la coque.</p>
+        </article>
+        <article class="feature">
+          <span class="feature-num">03</span>
+          <h3>Améliorer</h3>
+          <p>Agrandissez la soute, renforcez la foreuse, le réacteur et le réservoir pour viser les zones riches.</p>
+        </article>
+      </div>
+
+      <div class="title-keys">
+        <span><kbd>Z</kbd><kbd>Q</kbd><kbd>S</kbd><kbd>D</kbd> ou <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / flèches — piloter</span>
+        <span><kbd>Espace</kbd> — tirer</span>
+        <span><kbd>Maj</kbd> — postcombustion</span>
+        <span><kbd>E</kbd> — accoster</span>
+        <span>Manette : stick ou croix pour piloter, <kbd>A</kbd> tirer, <kbd>X</kbd> accoster, <kbd>Start</kbd> pause</span>
+      </div>
+
+      <div class="title-actions">
+        <button id="continueBtn" class="btn primary big hidden" type="button">Reprendre la partie</button>
+        <button id="newBtn" class="btn primary big" type="button">Lancer la mission</button>
+      </div>
+      <p class="title-foot">WebGL pur · aucune bibliothèque externe · progression enregistrée dans ce navigateur</p>
+    </div>
+  </div>
+
+  <!-- Station : marché, services et améliorations -->
+  <div id="stationOverlay" class="overlay station-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="stationTitle">
+    <div class="station-shell">
+      <header class="station-head">
+        <div class="station-id">
+          <div class="station-emblem" aria-hidden="true"></div>
+          <div>
+            <p class="eyebrow">Station orbitale · Secteur Kepler-7</p>
+            <h1 id="stationTitle">KEPLER-7</h1>
+            <p class="station-sub">Comptoir minier & atelier de fret</p>
+          </div>
+        </div>
+        <div class="wallet"><span>Solde disponible</span><strong id="stationCredits">0 cr</strong></div>
+      </header>
+
+      <div id="stationNotice" class="notice hidden" role="status"></div>
+      <div id="stationBody" class="station-body"></div>
+
+      <footer class="station-foot">
+        <p class="foot-hint"><kbd>Objectif</kbd><span>Extraire les météores de la ceinture, remplir la soute, puis revenir vendre votre cargaison.</span></p>
+        <button id="launchBtn" class="btn primary big launch-btn" type="button">Quitter la station <span aria-hidden="true">→</span></button>
+      </footer>
+    </div>
+  </div>
+
+  <!-- Pause -->
+  <div id="pauseOverlay" class="overlay pause-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="pauseTitle">
+    <div class="pause-card">
+      <p class="eyebrow">Pause</p>
+      <h2 id="pauseTitle">Moteurs en veille</h2>
+      <p class="pause-lead">Le secteur reprendra exactement où vous l’avez laissé.</p>
+      <div class="pause-keys">
+        <span><kbd>ZQSD</kbd> / <kbd>WASD</kbd> / flèches — piloter</span>
+        <span><kbd>Espace</kbd> — tirer</span>
+        <span><kbd>Maj</kbd> — postcombustion</span>
+        <span><kbd>E</kbd> — accoster près de Kepler-7</span>
+        <span><kbd>R</kbd> — remorquage si le carburant est épuisé</span>
+        <span>Manette : stick pour piloter, <kbd>A</kbd> valider, croix pour choisir, <kbd>Start</kbd> reprendre</span>
+      </div>
+      <div class="pause-actions">
+        <button id="resumeBtn" class="btn primary big" type="button">Reprendre le vol</button>
+        <button id="pauseSoundBtn" class="btn ghost" type="button">Son · oui</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Erreur WebGL -->
+  <div id="webglError" class="overlay error-overlay hidden" role="alert">
+    <div class="pause-card">
+      <p class="eyebrow">Impossible de démarrer</p>
+      <h2>WebGL requis</h2>
+      <p id="errorText" class="pause-lead">Ce navigateur ne fournit pas de contexte WebGL.</p>
+    </div>
+  </div>
+
+  <script src="js/config.js"></script>
+  <script src="js/webgl.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>
