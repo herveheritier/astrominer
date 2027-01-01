@@ -437,6 +437,48 @@
     if (m.hp <= 0) destroyMeteor(m);
   }
 
+  // ---------- Collisions entre météores ----------
+  // Rebond élastique amorti : chaque météore repousse l’autre selon sa masse (∝ r²).
+  function collideMeteors() {
+    const ms = world.meteors;
+    for (let i = 0; i < ms.length; i++) {
+      const a = ms[i];
+      for (let j = i + 1; j < ms.length; j++) {
+        const b = ms[j];
+        const dx = wrapDelta(b.x - a.x, W);
+        const dy = wrapDelta(b.y - a.y, H);
+        const rr = (a.r + b.r) * 0.92;
+        const d2 = dx * dx + dy * dy;
+        if (d2 >= rr * rr) continue;
+        const d = Math.sqrt(d2) || 0.001;
+        const nx = dx / d, ny = dy / d;
+        const overlap = rr - d;
+        const ma = a.r * a.r, mb = b.r * b.r, tm = ma + mb;
+        const sa = mb / tm, sb = ma / tm;
+        a.x = wrap(a.x - nx * overlap * sa, W);
+        a.y = wrap(a.y - ny * overlap * sa, H);
+        b.x = wrap(b.x + nx * overlap * sb, W);
+        b.y = wrap(b.y + ny * overlap * sb, H);
+        const vn = (b.vx - a.vx) * nx + (b.vy - a.vy) * ny;
+        if (vn >= 0) continue;
+        const imp = -(1 + 0.85) * vn / (1 / ma + 1 / mb);
+        a.vx -= imp * nx / ma;
+        a.vy -= imp * ny / ma;
+        b.vx += imp * nx / mb;
+        b.vy += imp * ny / mb;
+        const impact = -vn;
+        if (impact > 22) {
+          const cx = wrap(a.x + nx * a.r, W), cy = wrap(a.y + ny * a.r, H);
+          const oa = ORES[a.type].c, ob = ORES[b.type].c;
+          const n = Math.min(7, Math.round(impact * 0.12));
+          spawnBurst(cx, cy, n, 25, 130, 0.18, 0.42, 3, 7, [oa.light, oa.glow, ob.light, COL.white], 2.2, 0.8);
+          a.flash = 0.12;
+          b.flash = 0.12;
+        }
+      }
+    }
+  }
+
   // ---------- Réinitialisation ----------
   function resetWorld() {
     for (let i = 0; i < world.meteors.length; i++) renderer.deleteMesh(world.meteors[i].mesh);
@@ -909,6 +951,7 @@
       m.angle += m.spin * dt;
       if (m.flash > 0) m.flash = Math.max(0, m.flash - dt);
     }
+    collideMeteors();
     for (let i = world.respawnTimers.length - 1; i >= 0; i--) {
       world.respawnTimers[i] -= dt;
       if (world.respawnTimers[i] <= 0) {
@@ -1676,6 +1719,7 @@
       m.angle += m.spin * dt;
       if (m.flash > 0) m.flash = Math.max(0, m.flash - dt);
     }
+    collideMeteors();
   }
 
   function fadeParticles(dt) {
