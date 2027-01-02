@@ -21,7 +21,9 @@
     cargoBar: $('cargoBar'), cargoVal: $('cargoVal'), barCargo: $('barCargo'),
     cargoBreak: $('cargoBreak'), creditsVal: $('creditsVal'),
     radar: $('radar'), radarCanvas: $('radar'), stationMarker: $('stationMarker'), markerLabel: $('markerLabel'),
+    markerText: $('markerText'), markerDockPad: $('markerDockPad'), markerDockKey: $('markerDockKey'),
     towAlert: $('towAlert'), toast: $('toast'), controlsBar: $('controlsBar'),
+    padDockKey: $('padDockKey'), padDockKeyPause: $('padDockKeyPause'), padDockKeyTitle: $('padDockKeyTitle'),
     stationCredits: $('stationCredits'), stationNotice: $('stationNotice'), stationBody: $('stationBody')
   };
   els.radarCtx = els.radar.getContext('2d');
@@ -41,7 +43,6 @@
   const TARGET_METEORS = 74;
   const DOCK_RADIUS = 205;
   const DOCK_SPEED = 235;
-  const TRACTOR_RADIUS = 205;
   const STATION_R = 136;
   const SHIP_R = 15;
   const LAUNCH_OFFSET = 178;
@@ -55,7 +56,7 @@
   const state = {
     credits: 0, fuel: BASE.fuel, hull: BASE.hull,
     cargo: { fer: 0, titane: 0, ether: 0 },
-    upgrades: { cargo: 0, drill: 0, engine: 0, tank: 0 },
+    upgrades: { cargo: 0, drill: 0, engine: 0, tank: 0, tractor: 0, brake: 0 },
     started: false
   };
 
@@ -112,7 +113,10 @@
       cooldown: BASE.cooldown * Math.pow(BASE.cooldownPerLevel, u.drill),
       thrust: BASE.thrust * Math.pow(BASE.thrustPerLevel, u.engine),
       maxSpeed: BASE.speed * Math.pow(BASE.speedPerLevel, u.engine),
-      fuelUse: BASE.fuelUse * Math.pow(BASE.fuelUsePerLevel, u.engine)
+      fuelUse: BASE.fuelUse * Math.pow(BASE.fuelUsePerLevel, u.engine),
+      tractorRadius: u.tractor > 0 ? BASE.tractorRadius * Math.pow(BASE.tractorRadiusPerLevel, u.tractor - 1) : 0,
+      tractorPull: u.tractor > 0 ? BASE.tractorPull * Math.pow(BASE.tractorPullPerLevel, u.tractor - 1) : 0,
+      brakeForce: u.brake > 0 ? BASE.brake * Math.pow(BASE.brakePerLevel, u.brake - 1) : 0
     };
   }
 
@@ -181,7 +185,8 @@
         cargo: { fer: state.cargo.fer, titane: state.cargo.titane, ether: state.cargo.ether },
         upgrades: {
           cargo: state.upgrades.cargo, drill: state.upgrades.drill,
-          engine: state.upgrades.engine, tank: state.upgrades.tank
+          engine: state.upgrades.engine, tank: state.upgrades.tank,
+          tractor: state.upgrades.tractor, brake: state.upgrades.brake
         }
       }));
     } catch (e) { /* stockage indisponible : le jeu reste jouable */ }
@@ -494,6 +499,7 @@
     world.shakeX = 0;
     world.shakeY = 0;
     world.fullAnnounced = false;
+    world.brakeHint = false;
     world.shipBlink = 0;
     const s = world.ship;
     s.x = wrap(STATION_X + LAUNCH_OFFSET, W);
@@ -536,8 +542,20 @@
 
   // ---------- Entrées manette (Gamepad API, mappage standard) ----------
   const PAD_DEAD = 0.22, PAD_NAV = 0.6;
+  // Glyphes des boutons selon la famille de la manette (mappage standard W3C).
+  const PAD_GLYPHS = {
+    xbox: { south: 'A', east: 'B', west: 'X', north: 'Y' },
+    ps: { south: '✕', east: '○', west: '□', north: '△' },
+    nintendo: { south: 'B', east: 'A', west: 'Y', north: 'X' }
+  };
+  function padFamily(id) {
+    const n = String(id || '');
+    if (/dualsense|dualshock|playstation|sony|054c/i.test(n)) return 'ps';
+    if (/nintendo|switch|joy-?con|pro controller|057e/i.test(n)) return 'nintendo';
+    return 'xbox';
+  }
   const pad = {
-    connected: false, ax: 0, ay: 0, fire: false, boost: false,
+    connected: false, family: 'xbox', westGlyph: 'X', ax: 0, ay: 0, fire: false, boost: false,
     dock: false, tow: false, pause: false, confirm: false, navX: 0, navY: 0
   };
   const padPrev = { dock: false, tow: false, pause: false, confirm: false, navX: 0, navY: 0 };
@@ -551,6 +569,12 @@
       }
     }
     pad.connected = !!gp;
+    pad.family = gp ? padFamily(gp.id) : 'xbox';
+    pad.westGlyph = gp ? PAD_GLYPHS[pad.family].west : 'X';
+    setText(els.padDockKey, pad.westGlyph);
+    setText(els.padDockKeyPause, pad.westGlyph);
+    setText(els.padDockKeyTitle, pad.westGlyph);
+    setText(els.markerDockPad, pad.westGlyph);
     pad.ax = 0; pad.ay = 0; pad.fire = false; pad.boost = false;
     pad.dock = false; pad.tow = false; pad.pause = false; pad.confirm = false;
     pad.navX = 0; pad.navY = 0;
@@ -776,10 +800,13 @@
     els.stationMarker.classList.toggle('in-range', inRange && slow);
     els.stationMarker.classList.toggle('too-fast', inRange && !slow);
     els.stationMarker.classList.toggle('dockable', inRange && slow);
+    const dockable = inRange && slow;
+    els.markerDockPad.classList.toggle('hidden', !(dockable && pad.connected));
+    els.markerDockKey.classList.toggle('hidden', !dockable);
     let label;
-    if (inRange) label = slow ? 'E · Accoster à Kepler-7' : 'Ralentissez pour accoster';
+    if (inRange) label = slow ? 'Accoster à Kepler-7' : 'Ralentissez pour accoster';
     else label = 'Kepler-7 · ' + Math.round(d) + ' m';
-    setText(els.markerLabel, label);
+    setText(els.markerText, label);
   }
 
   // ---------- Tir minier ----------
@@ -835,15 +862,20 @@
         fuelBurn += s.fuelUse * (boosting ? 2.35 : 1) * dt;
       }
       if (keys.KeyS || keys.ArrowDown || padDown) {
-        const sp = Math.hypot(ship.vx, ship.vy);
-        if (sp > 12) {
-          ship.vx -= (ship.vx / sp) * 440 * dt;
-          ship.vy -= (ship.vy / sp) * 440 * dt;
-        } else {
-          ship.vx -= cos * s.thrust * 0.4 * dt;
-          ship.vy -= sin * s.thrust * 0.4 * dt;
+        if (s.brakeForce > 0) {
+          const sp = Math.hypot(ship.vx, ship.vy);
+          if (sp > 12) {
+            ship.vx -= (ship.vx / sp) * s.brakeForce * dt;
+            ship.vy -= (ship.vy / sp) * s.brakeForce * dt;
+          } else {
+            ship.vx -= cos * s.thrust * 0.4 * dt;
+            ship.vy -= sin * s.thrust * 0.4 * dt;
+          }
+          fuelBurn += s.fuelUse * 0.32 * dt;
+        } else if (!world.brakeHint) {
+          world.brakeHint = true;
+          toast('Aucun système de freinage. Achetez-le à Kepler-7.', 3200);
         }
-        fuelBurn += s.fuelUse * 0.32 * dt;
       }
     }
 
@@ -993,9 +1025,10 @@
       let dy = wrapDelta(ship.y - c.y, H);
       let d = Math.hypot(dx, dy) || 0.001;
       c.pulled = false;
-      if (free > 0 && d < TRACTOR_RADIUS) {
+      const trRadius = s.tractorRadius;
+      if (free > 0 && trRadius > 0 && d < trRadius) {
         c.pulled = true;
-        const pull = 1500 * (1 - 0.45 * d / TRACTOR_RADIUS);
+        const pull = s.tractorPull * (1 - 0.45 * d / trRadius);
         c.vx += (dx / d) * pull * dt;
         c.vy += (dy / d) * pull * dt;
         const k = Math.exp(-2.8 * dt);
@@ -1074,7 +1107,8 @@
     }
     if (!info.slow) {
       sfx.deny();
-      toast('Trop rapide : freinez avec S avant d’accoster.');
+      if (getStats().brakeForce > 0) toast('Trop rapide : freinez avec S avant d’accoster.');
+      else toast('Trop rapide : achetez le système de freinage à Kepler-7, ou laissez le vaisseau ralentir.');
       return;
     }
     dock(null, 'info');
@@ -1182,6 +1216,11 @@
     lastTime = performance.now();
     sfx.launch();
     toast('Foreuse prête. Détruisez les météores avec ESPACE, puis revenez vendre.', 3400);
+    if (getStats().tractorRadius <= 0) {
+      window.setTimeout(function () {
+        if (world.mode === 'space') toast('Champ tracteur absent : approchez-vous des éclats pour les charger.', 3800);
+      }, 4200);
+    }
   }
 
   function togglePause() {
@@ -1265,6 +1304,15 @@
     if (key === 'engine') {
       return maxed ? 'Réacteur au maximum : consommation minimale.' : 'Poussée +15 %, vitesse +8 %, consommation -10 % (niveau ' + (lvl + 1) + ').';
     }
+    if (key === 'tractor') {
+      if (lvl === 0) return 'Non installé. Attire les éclats de minerai proches dans la soute.';
+      const cur = Math.round(BASE.tractorRadius * Math.pow(BASE.tractorRadiusPerLevel, lvl - 1));
+      return maxed ? 'Champ tracteur au maximum : rayon ' + cur + ' u.' : 'Rayon d’attraction : ' + cur + ' → ' + Math.round(cur * BASE.tractorRadiusPerLevel) + ' u, aimantation renforcée.';
+    }
+    if (key === 'brake') {
+      if (lvl === 0) return 'Non installé. Le vaisseau dérive sans pouvoir freiner.';
+      return maxed ? 'Freinage au maximum : arrêt quasi instantané avec S.' : 'Puissance de freinage +20 % avec S et ↓ (niveau ' + (lvl + 1) + ').';
+    }
     const cur = BASE.fuel + BASE.fuelPerTank * lvl;
     return maxed ? 'Réservoir au maximum : ' + cur + ' u de carburant.' : 'Carburant maximal : ' + cur + ' → ' + (cur + BASE.fuelPerTank) + ' u. +' + BASE.fuelPerTank + ' u offerts.';
   }
@@ -1310,7 +1358,7 @@
         btn + '<div class="upgrade-desc">' + upgradeDetail(key, lvl) + '</div></div>';
     }).join('');
     return '<section class="panel upgrades" aria-label="Améliorations du vaisseau">' +
-      '<div class="panel-title"><h2>Atelier du vaisseau</h2><span class="tag">4 modules</span></div>' + rows + '</section>';
+      '<div class="panel-title"><h2>Atelier du vaisseau</h2><span class="tag">6 modules</span></div>' + rows + '</section>';
   }
 
   function renderServices() {
@@ -1655,8 +1703,9 @@
     const ship = world.ship;
     const dx = dxAt(ship.x), dy = dyAt(ship.y);
     const s = getStats();
+    if (s.tractorRadius <= 0) return;
     const full = cargoUsed() >= s.cargoCap - 0.001;
-    const scale = TRACTOR_RADIUS / 0.84;
+    const scale = s.tractorRadius / 0.84;
     const pulse = 0.5 + 0.5 * Math.sin(world.time * 3);
     r.setAdditive(true);
     r.draw(M.circle, dx, dy, scale, scale, 0, 2, full ? COL.amber : COL.cyan, null, 0.008, 1, full ? 0.22 : 0.12 + 0.035 * pulse);

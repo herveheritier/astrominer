@@ -53,7 +53,11 @@
 
     <div id="stationMarker" class="station-marker" aria-hidden="true">
       <span class="marker-pin"></span>
-      <span class="marker-label" id="markerLabel">KEPLER-7</span>
+      <span class="marker-label" id="markerLabel">
+        <span class="pad-glyph hidden" id="markerDockPad"></span>
+        <kbd class="hidden" id="markerDockKey">E</kbd>
+        <span id="markerText">KEPLER-7</span>
+      </span>
     </div>
 
     <div id="controlsBar" class="controls-bar" aria-hidden="true">
@@ -61,7 +65,7 @@
       <span class="ctrl"><kbd>Espace</kbd><span>Tirer</span></span>
       <span class="ctrl"><kbd>Maj</kbd><span>Postcombustion</span></span>
       <span class="ctrl"><kbd>E</kbd><span>Accoster</span></span>
-      <span class="ctrl"><kbd>Manette</kbd><span>Stick : piloter · A : tirer · X : accoster · Start : pause</span></span>
+      <span class="ctrl"><kbd>Manette</kbd><span>Stick : piloter · A : tirer · <span class="pad-glyph" id="padDockKey">X</span> : accoster · Start : pause</span></span>
       <span class="ctrl"><kbd>Échap</kbd><span>Pause</span></span>
     </div>
 
@@ -84,7 +88,7 @@
         <article class="feature">
           <span class="feature-num">01</span>
           <h3>Extraire</h3>
-          <p>Détruisez les météores avec la foreuse à plasma. Les éclats sont attirés par votre champ tracteur.</p>
+          <p>Détruisez les météores avec la foreuse à plasma. Le vaisseau démarre sans champ tracteur ni freinage : achetez-les à la station pour gagner en efficacité.</p>
         </article>
         <article class="feature">
           <span class="feature-num">02</span>
@@ -94,7 +98,7 @@
         <article class="feature">
           <span class="feature-num">03</span>
           <h3>Améliorer</h3>
-          <p>Agrandissez la soute, renforcez la foreuse, le réacteur et le réservoir pour viser les zones riches.</p>
+          <p>Agrandissez la soute, renforcez la foreuse, le réacteur et le réservoir, installez le champ tracteur et le freinage, puis montez-les de niveau.</p>
         </article>
       </div>
 
@@ -103,7 +107,7 @@
         <span><kbd>Espace</kbd> — tirer</span>
         <span><kbd>Maj</kbd> — postcombustion</span>
         <span><kbd>E</kbd> — accoster</span>
-        <span>Manette : stick ou croix pour piloter, <kbd>A</kbd> tirer, <kbd>X</kbd> accoster, <kbd>Start</kbd> pause</span>
+        <span>Manette : stick ou croix pour piloter, <kbd>A</kbd> tirer, <span class="pad-glyph" id="padDockKeyTitle">X</span> accoster, <kbd>Start</kbd> pause</span>
       </div>
 
       <div class="title-actions">
@@ -151,7 +155,7 @@
         <span><kbd>Maj</kbd> — postcombustion</span>
         <span><kbd>E</kbd> — accoster près de Kepler-7</span>
         <span><kbd>R</kbd> — remorquage si le carburant est épuisé</span>
-        <span>Manette : stick pour piloter, <kbd>A</kbd> valider, croix pour choisir, <kbd>Start</kbd> reprendre</span>
+        <span>Manette : stick pour piloter, <kbd>A</kbd> valider, <span class="pad-glyph" id="padDockKeyPause">X</span> accoster, croix pour choisir, <kbd>Start</kbd> reprendre</span>
       </div>
       <div class="pause-actions">
         <button id="resumeBtn" class="btn primary big" type="button">Reprendre le vol</button>

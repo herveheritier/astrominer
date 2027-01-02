@@ -24,7 +24,15 @@
     speed: 330,
     speedPerLevel: 1.08,
     fuelUse: 1.25,
-    fuelUsePerLevel: 0.9
+    fuelUsePerLevel: 0.9,
+    // Champ tracteur : absent au niveau 0, rayon et force croissants ensuite.
+    tractorRadius: 170,
+    tractorRadiusPerLevel: 1.3,
+    tractorPull: 1300,
+    tractorPullPerLevel: 1.2,
+    // Système de freinage : absent au niveau 0, puissance croissante ensuite.
+    brake: 340,
+    brakePerLevel: 1.2
   };
 
   A.hex = function (h, a) {
@@ -104,9 +112,11 @@
     cargo: { name: 'Soute magnétique', max: 4, costs: [240, 560, 1150, 2100] },
     drill: { name: 'Foreuse à plasma', max: 4, costs: [200, 480, 1050, 2000] },
     engine: { name: 'Réacteur ionique', max: 4, costs: [180, 420, 880, 1650] },
-    tank: { name: 'Réservoir auxiliaire', max: 3, costs: [150, 360, 760] }
+    tank: { name: 'Réservoir auxiliaire', max: 3, costs: [150, 360, 760] },
+    tractor: { name: 'Champ tracteur', max: 4, costs: [160, 400, 850, 1700] },
+    brake: { name: 'Système de freinage', max: 4, costs: [120, 320, 700, 1400] }
   };
-  A.UPGRADE_ORDER = ['cargo', 'drill', 'engine', 'tank'];
+  A.UPGRADE_ORDER = ['cargo', 'drill', 'engine', 'tank', 'tractor', 'brake'];
 
   A.FUEL_PRICE = 1.2;
   A.REPAIR_PRICE = 0.9;

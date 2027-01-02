@@ -28,9 +28,9 @@ Le déploiement peut aussi être lancé à la main depuis l’onglet **Actions**
 
 Vous êtes un astro-mineur amarré à la station **Kepler-7**, au centre du secteur.
 
-1. **Extraire** : détruisez les météores (fer, titane, éther) avec la foreuse à plasma. Les éclats sont attirés par le champ tracteur du vaisseau et chargés dans la soute.
+1. **Extraire** : détruisez les météores (fer, titane, éther) avec la foreuse à plasma. Au départ, le vaisseau n’a ni champ tracteur ni système de freinage : il faut acheter ces modules à la station, puis monter leur niveau (jusqu’à 4) pour qu’ils soient de plus en plus efficaces. Sans champ tracteur, il faut approcher le vaisseau des éclats pour les charger.
 2. **Échanger** : revenez à la station pour vendre les minerais, acheter du carburant, réparer la coque et améliorer le vaisseau.
-3. **Améliorer** : soute magnétique, foreuse, réacteur ionique et réservoir auxiliaire.
+3. **Améliorer** : soute magnétique, foreuse, réacteur ionique, réservoir auxiliaire, champ tracteur et système de freinage.
 
 La soute a une capacité limitée (25 unités au départ, jusqu’à 85 unités avec les améliorations). Le carburant est consommé par la poussée, le freinage et la postcombustion. Si le carburant est épuisé, un remorquage d’urgence (touche `R`) ramène le vaisseau à la station contre 25 % de la cargaison.
 
@@ -43,7 +43,7 @@ Le secteur mesure 4 400 × 3 200 unités. Tous ses bords sont reliés au bord op
 | Action | Touches |
 | --- | --- |
 | Pousser | `Z` (AZERTY) / `W` (QWERTY) ou `↑` |
-| Freiner / reculer | `S` ou `↓` |
+| Freiner / reculer (nécessite le système de freinage) | `S` ou `↓` |
 | Tourner | `Q` (AZERTY) / `A` (QWERTY) à gauche, `D` à droite (ou `←` / `→`) |
 | Tirer | `Espace` (maintenir) |
 | Postcombustion | `Maj` + pousser |
@@ -60,7 +60,7 @@ Les touches sont lues par position physique (`e.code`) : `ZQSD` sur AZERTY et `W
 | Piloter | Stick gauche ou croix directionnelle |
 | Tirer | Gâchette droite (`RT`) ou `A` |
 | Postcombustion | Gâchette haute (`RB`), maintenue avec la poussée, ou `B` |
-| Accoster | `X` à portée de Kepler-7 |
+| Accoster | Bouton de gauche (`X` sur Xbox, `□` sur PlayStation, `Y` sur Nintendo) à portée de Kepler-7 |
 | Remorquage d’urgence | `Y` quand le carburant est épuisé |
 | Pause / reprendre | `Start` |
 | Menus (titre, station, pause) | Stick ou croix pour choisir, `A` pour valider |

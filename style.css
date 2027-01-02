@@ -63,6 +63,25 @@ kbd {
   white-space: nowrap;
 }
 
+/* Bouton de manette : glyphe dans un cercle */
+.pad-glyph {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 21px;
+  height: 21px;
+  flex: none;
+  padding: 0;
+  border: 1px solid rgba(140, 205, 240, 0.32);
+  border-radius: 50%;
+  background: rgba(11, 28, 48, 0.92);
+  color: var(--cyan-2);
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1;
+}
+
 .eyebrow {
   margin: 0;
   font-family: var(--mono);
@@ -386,6 +405,9 @@ kbd {
   box-shadow: 0 0 8px var(--amber);
 }
 .marker-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
   padding: 4px 9px;
   border: 1px solid rgba(122, 217, 255, 0.26);
   border-radius: 4px;
@@ -403,6 +425,23 @@ kbd {
 .station-marker.in-range .marker-label {
   border-color: #ffe0b0;
   background: var(--amber);
+  color: #1a1004;
+}
+.marker-label .pad-glyph {
+  width: 16px;
+  height: 16px;
+  font-size: 9px;
+  border-color: rgba(26, 16, 4, 0.6);
+  background: rgba(26, 16, 4, 0.12);
+  color: #1a1004;
+}
+.marker-label kbd {
+  height: 16px;
+  min-width: 16px;
+  padding: 0 4px;
+  font-size: 9px;
+  border-color: rgba(26, 16, 4, 0.6);
+  background: rgba(26, 16, 4, 0.12);
   color: #1a1004;
 }
 .station-marker.too-fast .marker-label {
@@ -996,6 +1035,7 @@ kbd {
   .feature p { font-size: 11.5px; line-height: 1.4; }
   .title-keys { margin-bottom: 11px; font-size: 11px; line-height: 1.5; }
   .title-keys kbd { height: 21px; min-width: 21px; padding: 0 6px; font-size: 10px; }
+  .title-keys .pad-glyph { width: 21px; height: 21px; font-size: 10px; }
   .title-actions .btn.big { padding: 10px 20px; font-size: 12px; }
   .title-foot { display: none; }
   .toast { top: auto; bottom: 62px; }
