@@ -979,7 +979,7 @@ kbd {
   #statusPanel { top: 10px; left: 10px; width: min(322px, calc(100vw - 20px)); padding: 12px 14px 11px; }
   .station-marker { gap: 5px; }
   .marker-label { font-size: 9px; padding: 3px 7px; }
-  .toast { top: 190px; font-size: 12px; width: max-content; }
+  .toast { top: 190px; font-size: 12px; width: auto; max-width: calc(100vw - 24px); border-radius: 14px; }
   .tow-alert { bottom: 14px; font-size: 11.5px; padding: 9px 12px 9px 10px; }
   .overlay { padding: 10px; }
   .station-overlay { padding: 8px; }
@@ -1177,7 +1177,21 @@ body.touch .cargo-break { display: none; }
 body.touch .hud-wallet { margin-top: 6px; padding-top: 5px; }
 body.touch .wallet-label { font-size: 8px; letter-spacing: 0.1em; }
 body.touch .hud-wallet strong { font-size: 15px; }
-body.touch .toast { top: calc(env(safe-area-inset-top, 0px) + 82px); font-size: 11.5px; padding: 8px 14px; width: max-content; }
+body.touch .toast {
+  top: calc(env(safe-area-inset-top, 0px) + 82px);
+  left: 12px;
+  right: 12px;
+  width: auto;
+  max-width: 420px;
+  margin: 0 auto;
+  padding: 8px 14px;
+  border-radius: 14px;
+  font-size: 11.5px;
+  line-height: 1.4;
+  overflow-wrap: break-word;
+  transform: translateY(-10px);
+}
+body.touch .toast.show { transform: translateY(0); }
 body.touch .tow-alert { bottom: calc(env(safe-area-inset-bottom, 0px) + 178px); font-size: 11px; padding: 8px 11px; }
 body.touch .station-marker { gap: 5px; }
 body.touch .marker-label { font-size: 9px; padding: 3px 7px; }
@@ -1199,7 +1213,7 @@ body.touch .pause-keys { padding: 10px 12px; gap: 6px; }
   .touch-boost { right: 76px; width: 52px; height: 52px; }
   .touch-dock { right: 10px; bottom: 78px; width: 56px; height: 56px; }
   .touch-pause { width: 40px; height: 40px; }
-  body.touch .toast { top: calc(env(safe-area-inset-top, 0px) + 64px); }
+  body.touch .toast { top: calc(env(safe-area-inset-top, 0px) + 64px); max-width: 360px; }
   body.touch .tow-alert { bottom: calc(env(safe-area-inset-bottom, 0px) + 112px); }
 }
 
