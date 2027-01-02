@@ -24,6 +24,8 @@
     markerText: $('markerText'), markerDockPad: $('markerDockPad'), markerDockKey: $('markerDockKey'),
     towAlert: $('towAlert'), toast: $('toast'), controlsBar: $('controlsBar'),
     padDockKey: $('padDockKey'), padDockKeyPause: $('padDockKeyPause'), padDockKeyTitle: $('padDockKeyTitle'),
+    touchStick: $('touchStick'), touchKnob: $('touchKnob'), touchFire: $('touchFire'), touchBoost: $('touchBoost'),
+    touchDock: $('touchDock'), touchPause: $('touchPause'),
     stationCredits: $('stationCredits'), stationNotice: $('stationNotice'), stationBody: $('stationBody')
   };
   els.radarCtx = els.radar.getContext('2d');
@@ -515,6 +517,7 @@
   const keys = Object.create(null);
   function clearKeys() {
     for (const k in keys) keys[k] = false;
+    resetTouch();
   }
 
   window.addEventListener('keydown', function (e) {
@@ -698,6 +701,86 @@
 
     padPrev.dock = pad.dock; padPrev.tow = pad.tow; padPrev.pause = pad.pause;
     padPrev.confirm = pad.confirm; padPrev.back = pad.back; padPrev.navX = pad.navX; padPrev.navY = pad.navY;
+  }
+
+  // ---------- Entrées tactiles (mobile) ----------
+  const isTouch = (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) || (navigator.maxTouchPoints || 0) > 0;
+  const touch = { x: 0, y: 0, fire: false, boost: false };
+  let stickPointer = null;
+  function resetTouch() {
+    touch.x = 0; touch.y = 0; touch.fire = false; touch.boost = false;
+    stickPointer = null;
+    if (els.touchKnob) els.touchKnob.style.transform = '';
+    if (els.touchStick) els.touchStick.classList.remove('active');
+    if (els.touchFire) els.touchFire.classList.remove('down');
+    if (els.touchBoost) els.touchBoost.classList.remove('down');
+  }
+  function setupTouch() {
+    if (!isTouch) return;
+    document.body.classList.add('touch');
+    const stick = els.touchStick, knob = els.touchKnob;
+    function stickMove(e) {
+      const r = stick.getBoundingClientRect();
+      const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+      const max = Math.min(r.width, r.height) * 0.34;
+      let dx = e.clientX - cx, dy = e.clientY - cy;
+      const d = Math.hypot(dx, dy);
+      if (d > max) { dx *= max / d; dy *= max / d; }
+      touch.x = clamp(dx / max, -1, 1);
+      touch.y = clamp(dy / max, -1, 1);
+      knob.style.transform = 'translate(' + dx.toFixed(1) + 'px,' + dy.toFixed(1) + 'px)';
+    }
+    stick.addEventListener('pointerdown', function (e) {
+      e.preventDefault();
+      stickPointer = e.pointerId;
+      try { stick.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
+      stick.classList.add('active');
+      stickMove(e);
+    });
+    stick.addEventListener('pointermove', function (e) {
+      if (e.pointerId !== stickPointer) return;
+      e.preventDefault();
+      stickMove(e);
+    });
+    function stickEnd(e) {
+      if (e.pointerId !== stickPointer) return;
+      stickPointer = null;
+      touch.x = 0; touch.y = 0;
+      knob.style.transform = '';
+      stick.classList.remove('active');
+    }
+    stick.addEventListener('pointerup', stickEnd);
+    stick.addEventListener('pointercancel', stickEnd);
+    stick.addEventListener('lostpointercapture', stickEnd);
+
+    function hold(el, key) {
+      if (!el) return;
+      el.addEventListener('pointerdown', function (e) {
+        e.preventDefault();
+        touch[key] = true;
+        el.classList.add('down');
+        try { el.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
+      });
+      const end = function () { touch[key] = false; el.classList.remove('down'); };
+      el.addEventListener('pointerup', end);
+      el.addEventListener('pointercancel', end);
+      el.addEventListener('lostpointercapture', end);
+    }
+    hold(els.touchFire, 'fire');
+    hold(els.touchBoost, 'boost');
+    if (els.touchDock) {
+      els.touchDock.addEventListener('pointerdown', function (e) {
+        e.preventDefault();
+        try { els.touchDock.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
+        tryDock();
+      });
+    }
+    if (els.touchPause) {
+      els.touchPause.addEventListener('pointerdown', function (e) {
+        e.preventDefault();
+        if (world.mode === 'space' || world.mode === 'paused') togglePause();
+      });
+    }
   }
 
   // ---------- Notifications ----------
@@ -885,14 +968,16 @@
     ship.thrusting = false;
     ship.boosting = false;
 
-    // Rotation et poussée (clavier et manette).
-    const turn = (keys.KeyA || keys.ArrowLeft ? -1 : 0) + (keys.KeyD || keys.ArrowRight ? 1 : 0) + pad.ax;
+    // Rotation et poussée (clavier, manette et tactile).
+    const touchX = Math.abs(touch.x) < 0.18 ? 0 : touch.x;
+    const touchY = Math.abs(touch.y) < 0.22 ? 0 : touch.y;
+    const turn = (keys.KeyA || keys.ArrowLeft ? -1 : 0) + (keys.KeyD || keys.ArrowRight ? 1 : 0) + pad.ax + touchX;
     if (turn) ship.angle += clamp(turn, -1, 1) * 3.05 * dt;
-    const padUp = pad.ay < -PAD_DEAD, padDown = pad.ay > PAD_DEAD;
+    const padUp = pad.ay < -PAD_DEAD || touchY < -0.35, padDown = pad.ay > PAD_DEAD || touchY > 0.35;
     const cos = Math.cos(ship.angle), sin = Math.sin(ship.angle);
     let fuelBurn = 0;
     if (state.fuel > 0) {
-      const boostKey = keys.ShiftLeft || keys.ShiftRight || pad.boost;
+      const boostKey = keys.ShiftLeft || keys.ShiftRight || pad.boost || touch.boost;
       if (keys.KeyW || keys.ArrowUp || padUp) {
         const boosting = !!boostKey;
         ship.thrusting = true;
@@ -961,7 +1046,7 @@
     ship.x = wrap(ship.x + ship.vx * dt, W);
     ship.y = wrap(ship.y + ship.vy * dt, H);
 
-    if ((keys.Space || pad.fire) && ship.fireCd <= 0) fireProjectile();
+    if ((keys.Space || pad.fire || touch.fire) && ship.fireCd <= 0) fireProjectile();
 
     // Collision avec la coque de la station (rebond sans dégât).
     {
@@ -1910,6 +1995,7 @@
       els.newBtn.textContent = 'Lancer la mission';
     }
     updateSoundLabels();
+    setupTouch();
     (els.continueBtn.classList.contains('hidden') ? els.newBtn : els.continueBtn).focus({ preventScroll: true });
 
     A.game = {

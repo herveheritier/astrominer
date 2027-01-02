@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
   <meta name="theme-color" content="#040812">
   <title>Astro-Mineur — Ceinture de Kepler-7</title>
   <link rel="stylesheet" href="style.css">
@@ -65,7 +65,7 @@
       <span class="ctrl"><kbd>Espace</kbd><span>Tirer</span></span>
       <span class="ctrl"><kbd>Maj</kbd><span>Postcombustion</span></span>
       <span class="ctrl"><kbd>E</kbd><span>Accoster</span></span>
-      <span class="ctrl"><kbd>Manette</kbd><span>Stick : piloter · A : tirer · <span class="pad-glyph" id="padDockKey">X</span> : accoster · Start : pause</span></span>
+      <span class="ctrl key-only"><kbd>Manette</kbd><span>Stick : piloter · A : tirer · <span class="pad-glyph" id="padDockKey">X</span> : accoster · Start : pause</span></span>
       <span class="ctrl"><kbd>Échap</kbd><span>Pause</span></span>
     </div>
 
@@ -73,6 +73,19 @@
       <span class="tow-mark">!</span>
       <span>Carburant épuisé — remorquage d’urgence <kbd>R</kbd> · 25 % de cargaison perdue</span>
     </button>
+
+    <!-- Commandes tactiles (mobile) -->
+    <div id="touchControls" class="touch-controls" aria-hidden="true">
+      <div id="touchStick" class="touch-stick" aria-label="Stick de pilotage">
+        <span id="touchKnob" class="touch-knob"></span>
+      </div>
+      <button id="touchPause" class="touch-btn touch-pause" type="button" aria-label="Pause">Pause</button>
+      <div class="touch-actions">
+        <button id="touchDock" class="touch-btn touch-dock" type="button">Accoster</button>
+        <button id="touchBoost" class="touch-btn touch-boost" type="button">Postcomb.</button>
+        <button id="touchFire" class="touch-btn touch-fire" type="button">Tirer</button>
+      </div>
+    </div>
   </div>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
@@ -103,11 +116,12 @@
       </div>
 
       <div class="title-keys">
-        <span><kbd>Z</kbd><kbd>Q</kbd><kbd>S</kbd><kbd>D</kbd> ou <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / flèches — piloter</span>
-        <span><kbd>Espace</kbd> — tirer</span>
-        <span><kbd>Maj</kbd> — postcombustion</span>
-        <span><kbd>E</kbd> — accoster</span>
-        <span>Manette : stick ou croix pour piloter, <kbd>A</kbd> tirer, <span class="pad-glyph" id="padDockKeyTitle">X</span> accoster, <kbd>Start</kbd> pause</span>
+        <span class="key-only"><kbd>Z</kbd><kbd>Q</kbd><kbd>S</kbd><kbd>D</kbd> ou <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / flèches — piloter</span>
+        <span class="key-only"><kbd>Espace</kbd> — tirer</span>
+        <span class="key-only"><kbd>Maj</kbd> — postcombustion</span>
+        <span class="key-only"><kbd>E</kbd> — accoster</span>
+        <span class="key-only">Manette : stick ou croix pour piloter, <kbd>A</kbd> tirer, <span class="pad-glyph" id="padDockKeyTitle">X</span> accoster, <kbd>Start</kbd> pause</span>
+        <span class="touch-only">Tactile : stick à gauche pour piloter et freiner, boutons à droite pour tirer, accoster et mettre en pause</span>
       </div>
 
       <div class="title-actions">
@@ -150,12 +164,13 @@
       <h2 id="pauseTitle">Moteurs en veille</h2>
       <p class="pause-lead">Le secteur reprendra exactement où vous l’avez laissé.</p>
       <div class="pause-keys">
-        <span><kbd>ZQSD</kbd> / <kbd>WASD</kbd> / flèches — piloter</span>
-        <span><kbd>Espace</kbd> — tirer</span>
-        <span><kbd>Maj</kbd> — postcombustion</span>
-        <span><kbd>E</kbd> — accoster près de Kepler-7</span>
-        <span><kbd>R</kbd> — remorquage si le carburant est épuisé</span>
-        <span>Manette : stick pour piloter, <kbd>A</kbd> valider, <kbd>B</kbd> retour, <span class="pad-glyph" id="padDockKeyPause">X</span> accoster, croix pour choisir, <kbd>Start</kbd> reprendre</span>
+        <span class="key-only"><kbd>ZQSD</kbd> / <kbd>WASD</kbd> / flèches — piloter</span>
+        <span class="key-only"><kbd>Espace</kbd> — tirer</span>
+        <span class="key-only"><kbd>Maj</kbd> — postcombustion</span>
+        <span class="key-only"><kbd>E</kbd> — accoster près de Kepler-7</span>
+        <span class="key-only"><kbd>R</kbd> — remorquage si le carburant est épuisé</span>
+        <span class="key-only">Manette : stick pour piloter, <kbd>A</kbd> valider, <kbd>B</kbd> retour, <span class="pad-glyph" id="padDockKeyPause">X</span> accoster, croix pour choisir, <kbd>Start</kbd> reprendre</span>
+        <span class="touch-only">Tactile : stick à gauche pour piloter et freiner, boutons à droite pour tirer, accoster et reprendre</span>
       </div>
       <div class="pause-actions">
         <button id="resumeBtn" class="btn primary big" type="button">Reprendre le vol</button>

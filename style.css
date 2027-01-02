@@ -1042,6 +1042,167 @@ kbd {
   .tow-alert { bottom: 106px; }
 }
 
+/* ---------- Version mobile : commandes tactiles et HUD compact ---------- */
+.touch-only { display: none; }
+body.touch .touch-only { display: inline-flex; }
+body.touch .key-only { display: none !important; }
+body.touch { user-select: none; -webkit-user-select: none; touch-action: manipulation; }
+
+.touch-controls {
+  position: absolute;
+  inset: 0;
+  display: none;
+  pointer-events: none;
+}
+body.touch .touch-controls { display: block; }
+body.touch #radarPanel,
+body.touch #controlsBar { display: none; }
+body.touch .marker-label kbd { display: none; }
+body.touch #gl { touch-action: none; }
+
+/* Stick virtuel à gauche */
+.touch-stick {
+  position: absolute;
+  left: max(16px, env(safe-area-inset-left));
+  bottom: max(18px, env(safe-area-inset-bottom));
+  width: 132px;
+  height: 132px;
+  border: 1px solid var(--line-strong);
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 50%, rgba(102, 227, 255, 0.14), rgba(5, 16, 30, 0.6) 70%);
+  box-shadow: inset 0 0 22px rgba(102, 227, 255, 0.14), 0 10px 30px rgba(0, 0, 0, 0.4);
+  pointer-events: auto;
+  touch-action: none;
+}
+.touch-stick.active { border-color: var(--cyan); }
+.touch-knob {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 52px;
+  height: 52px;
+  margin: -26px 0 0 -26px;
+  border: 1px solid var(--cyan-2);
+  border-radius: 50%;
+  background: radial-gradient(circle at 42% 36%, rgba(182, 246, 255, 0.6), rgba(24, 82, 122, 0.9));
+  box-shadow: 0 0 18px rgba(102, 227, 255, 0.35);
+  will-change: transform;
+}
+
+/* Boutons d'action à droite */
+.touch-actions {
+  position: absolute;
+  right: max(14px, env(safe-area-inset-right));
+  bottom: max(16px, env(safe-area-inset-bottom));
+  width: 188px;
+  height: 172px;
+  pointer-events: none;
+}
+.touch-btn {
+  position: absolute;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 1px solid var(--line-strong);
+  border-radius: 50%;
+  background: rgba(7, 20, 38, 0.78);
+  color: var(--cyan-2);
+  font-family: var(--display);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  line-height: 1.1;
+  text-align: center;
+  pointer-events: auto;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+}
+.touch-btn.down { filter: brightness(1.35); transform: scale(0.96); }
+.touch-btn:active { filter: brightness(1.35); }
+.touch-fire {
+  right: 0;
+  bottom: 0;
+  width: 84px;
+  height: 84px;
+  border-color: rgba(255, 196, 120, 0.7);
+  background: radial-gradient(circle at 45% 35%, rgba(255, 196, 120, 0.5), rgba(64, 34, 8, 0.8));
+  color: #ffe9cc;
+  font-size: 12px;
+}
+.touch-boost {
+  right: 92px;
+  bottom: 4px;
+  width: 60px;
+  height: 60px;
+  font-size: 9px;
+}
+.touch-dock {
+  right: 12px;
+  bottom: 94px;
+  width: 66px;
+  height: 66px;
+  border-color: rgba(255, 180, 84, 0.6);
+  color: var(--amber-2);
+  font-size: 9.5px;
+}
+.touch-pause {
+  top: max(10px, env(safe-area-inset-top));
+  right: max(10px, env(safe-area-inset-right));
+  width: 46px;
+  height: 46px;
+  font-size: 8.5px;
+}
+
+/* HUD compact : le panneau d'état tient dans un coin, le reste est masqué */
+body.touch #statusPanel {
+  top: max(8px, env(safe-area-inset-top));
+  left: max(8px, env(safe-area-inset-left));
+  width: min(206px, 58vw);
+  padding: 8px 10px 8px;
+  border-radius: 9px;
+  background: linear-gradient(155deg, rgba(9, 23, 41, 0.82), rgba(4, 12, 24, 0.72));
+}
+body.touch .hud-brand { display: none; }
+body.touch .bars { gap: 5px; margin-top: 0; }
+body.touch .bar-row { grid-template-columns: 32px minmax(0, 1fr) 54px; gap: 6px; font-size: 8px; letter-spacing: 0.05em; }
+body.touch .bar { height: 6px; }
+body.touch .bar-val { font-size: 8.5px; }
+body.touch .cargo-break { display: none; }
+body.touch .hud-wallet { margin-top: 6px; padding-top: 5px; }
+body.touch .wallet-label { font-size: 8px; letter-spacing: 0.1em; }
+body.touch .hud-wallet strong { font-size: 15px; }
+body.touch .toast { top: calc(env(safe-area-inset-top, 0px) + 82px); font-size: 11.5px; padding: 8px 14px; width: max-content; }
+body.touch .tow-alert { bottom: calc(env(safe-area-inset-bottom, 0px) + 178px); font-size: 11px; padding: 8px 11px; }
+body.touch .station-marker { gap: 5px; }
+body.touch .marker-label { font-size: 9px; padding: 3px 7px; }
+
+/* Écrans tactiles : titres et station plus compacts */
+body.touch .title-keys { font-size: 11px; gap: 7px 12px; }
+body.touch .title-overlay { padding: 14px 12px; }
+body.touch .title-lead { font-size: 12.5px; }
+body.touch .feature-grid { margin: 16px auto 14px; gap: 9px; }
+body.touch .feature { padding: 11px 13px; }
+body.touch .feature p { font-size: 11.5px; }
+body.touch .pause-keys { padding: 10px 12px; gap: 6px; }
+
+@media (max-height: 460px) {
+  .touch-stick { width: 108px; height: 108px; bottom: max(10px, env(safe-area-inset-bottom)); left: max(12px, env(safe-area-inset-left)); }
+  .touch-knob { width: 44px; height: 44px; margin: -22px 0 0 -22px; }
+  .touch-actions { width: 162px; height: 138px; bottom: max(8px, env(safe-area-inset-bottom)); }
+  .touch-fire { width: 70px; height: 70px; }
+  .touch-boost { right: 76px; width: 52px; height: 52px; }
+  .touch-dock { right: 10px; bottom: 78px; width: 56px; height: 56px; }
+  .touch-pause { width: 40px; height: 40px; }
+  body.touch .toast { top: calc(env(safe-area-inset-top, 0px) + 64px); }
+  body.touch .tow-alert { bottom: calc(env(safe-area-inset-bottom, 0px) + 112px); }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .station-marker.dockable .marker-pin,
   .station-marker.dockable .marker-label,

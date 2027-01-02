@@ -67,6 +67,21 @@ Les touches sont lues par position physique (`e.code`) : `ZQSD` sur AZERTY et `W
 
 La manette est lue à chaque image ; elle peut être branchée ou débranchée en cours de partie.
 
+### Mobile (écran tactile)
+
+Sur un appareil tactile, des commandes virtuelles apparaissent en vol et le HUD devient compact pour laisser le maximum de place à l’aire de jeu.
+
+| Action | Commande |
+| --- | --- |
+| Piloter, pousser, freiner | Stick virtuel à gauche : penché à gauche ou à droite pour tourner, vers le haut pour pousser, vers le bas pour freiner |
+| Tirer | Bouton `Tirer` à droite (maintenir) |
+| Postcombustion | Bouton `Postcomb.` maintenu avec le stick vers le haut |
+| Accoster | Bouton `Accoster` à portée de Kepler-7, à vitesse réduite |
+| Pause / reprendre | Bouton `Pause` en haut à droite |
+| Menus (titre, station, pause) | Toucher les boutons ; les listes défilent au doigt |
+
+Sur mobile, la carte et la barre d’aide sont masquées pendant le vol. Le panneau d’état se réduit à trois barres fines et au solde de crédits, dans le coin en haut à gauche. Les écrans titre, station et pause gardent leurs boutons tactiles et se compactent pour les petits écrans.
+
 ## Fonctionnalités
 
 - Rendu WebGL : fond spatial procédural et périodique (étoiles, nébuleuses), formes et halos lumineux, particules, poussière spatiale entraînée par le sillage du vaisseau, des météores et des tirs, tremblement de caméra.
