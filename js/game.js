@@ -556,9 +556,10 @@
   }
   const pad = {
     connected: false, family: 'xbox', westGlyph: 'X', ax: 0, ay: 0, fire: false, boost: false,
-    dock: false, tow: false, pause: false, confirm: false, navX: 0, navY: 0
+    dock: false, tow: false, pause: false, confirm: false, back: false, navX: 0, navY: 0
   };
-  const padPrev = { dock: false, tow: false, pause: false, confirm: false, navX: 0, navY: 0 };
+  const padPrev = { dock: false, tow: false, pause: false, confirm: false, back: false, navX: 0, navY: 0 };
+  let padNavAt = 0;
 
   function pollGamepad() {
     let gp = null;
@@ -576,7 +577,7 @@
     setText(els.padDockKeyTitle, pad.westGlyph);
     setText(els.markerDockPad, pad.westGlyph);
     pad.ax = 0; pad.ay = 0; pad.fire = false; pad.boost = false;
-    pad.dock = false; pad.tow = false; pad.pause = false; pad.confirm = false;
+    pad.dock = false; pad.tow = false; pad.pause = false; pad.confirm = false; pad.back = false;
     pad.navX = 0; pad.navY = 0;
     if (!gp) return;
     const btn = function (i) { return !!(gp.buttons[i] && gp.buttons[i].pressed); };
@@ -592,8 +593,26 @@
     pad.tow = btn(3);                 // Y
     pad.pause = btn(9);               // Start
     pad.confirm = btn(0);             // A
+    pad.back = btn(1);                // B
     pad.navX = pad.ax > PAD_NAV ? 1 : pad.ax < -PAD_NAV ? -1 : 0;
     pad.navY = pad.ay > PAD_NAV ? 1 : pad.ay < -PAD_NAV ? -1 : 0;
+  }
+
+  // Fait défiler le conteneur pour rendre le bouton focalisé visible.
+  function padFocusScroll(el) {
+    if (!el) return;
+    let p = el.parentElement;
+    while (p && p !== document.body) {
+      const oy = window.getComputedStyle(p).overflowY;
+      if (/(auto|scroll)/.test(oy) && p.scrollHeight > p.clientHeight + 1) {
+        const er = el.getBoundingClientRect(), pr = p.getBoundingClientRect();
+        const margin = 12;
+        if (er.top < pr.top + margin) p.scrollTop -= (pr.top + margin - er.top);
+        else if (er.bottom > pr.bottom - margin) p.scrollTop += (er.bottom - pr.bottom + margin);
+        return;
+      }
+      p = p.parentElement;
+    }
   }
 
   // Déplace le focus vers le bouton visible le plus proche dans la direction demandée.
@@ -608,7 +627,7 @@
     });
     if (!list.length) return;
     let cur = list.indexOf(document.activeElement);
-    if (cur < 0) { list[0].focus({ preventScroll: true }); return; }
+    if (cur < 0) { list[0].focus({ preventScroll: true }); padFocusScroll(list[0]); return; }
     const cr = list[cur].getBoundingClientRect();
     const cx = cr.left + cr.width / 2, cy = cr.top + cr.height / 2;
     let best = -1, bestScore = Infinity;
@@ -623,6 +642,7 @@
     }
     if (best < 0) best = (cur + (dx + dy > 0 ? 1 : -1) + list.length) % list.length;
     list[best].focus({ preventScroll: true });
+    padFocusScroll(list[best]);
   }
 
   function startWithPrimary() {
@@ -634,6 +654,7 @@
     pollGamepad();
     const pauseEdge = pad.pause && !padPrev.pause;
     const confirmEdge = pad.confirm && !padPrev.confirm;
+    const backEdge = pad.back && !padPrev.back;
 
     if (world.mode === 'space') {
       if (pad.dock && !padPrev.dock) tryDock();
@@ -643,9 +664,29 @@
       if (world.mode === 'space' || world.mode === 'paused') togglePause();
       else if (world.mode === 'title') startWithPrimary();
     }
+    if (backEdge) {
+      if (world.mode === 'paused') togglePause();
+      else if (world.mode === 'docked') launch();
+    }
     if (world.mode === 'title' || world.mode === 'paused' || world.mode === 'docked') {
-      if (pad.navX && pad.navX !== padPrev.navX) padFocusMove(pad.navX, 0);
-      else if (pad.navY && pad.navY !== padPrev.navY) padFocusMove(0, pad.navY);
+      const now = performance.now();
+      const chX = pad.navX && pad.navX !== padPrev.navX;
+      const chY = pad.navY && pad.navY !== padPrev.navY;
+      let dx = 0, dy = 0;
+      if (chX || chY) {
+        dx = chX ? pad.navX : 0;
+        dy = chX ? 0 : (chY ? pad.navY : 0);
+        padNavAt = now + 380;
+      } else if (pad.navX || pad.navY) {
+        // Maintien du stick : répétition lente pour parcourir les listes.
+        if (padNavAt && now >= padNavAt) {
+          dx = pad.navX; dy = pad.navX ? 0 : pad.navY;
+          padNavAt = now + 150;
+        }
+      } else {
+        padNavAt = 0;
+      }
+      if (dx || dy) padFocusMove(dx, dy);
       if (confirmEdge) {
         const ae = document.activeElement;
         if (ae && ae.tagName === 'BUTTON' && !ae.disabled && ae.offsetParent !== null) ae.click();
@@ -656,7 +697,7 @@
     }
 
     padPrev.dock = pad.dock; padPrev.tow = pad.tow; padPrev.pause = pad.pause;
-    padPrev.confirm = pad.confirm; padPrev.navX = pad.navX; padPrev.navY = pad.navY;
+    padPrev.confirm = pad.confirm; padPrev.back = pad.back; padPrev.navX = pad.navX; padPrev.navY = pad.navY;
   }
 
   // ---------- Notifications ----------
@@ -1177,6 +1218,7 @@
     els.hud.setAttribute('aria-hidden', 'true');
     renderStation(null);
     updateSoundLabels();
+    els.launchBtn.focus({ preventScroll: true });
     saveGame();
     if (!silent) sfx.dock();
   }
@@ -1230,6 +1272,7 @@
       world.ship.thrusting = false;
       world.ship.boosting = false;
       els.pauseOverlay.classList.remove('hidden');
+      els.resumeBtn.focus({ preventScroll: true });
       updateSoundLabels();
     } else if (world.mode === 'paused') {
       world.mode = 'space';
@@ -1407,11 +1450,12 @@
       const target = els.stationBody.querySelector('[data-focus="' + focusKey + '"]');
       if (target && !target.disabled) {
         target.focus({ preventScroll: true });
+        padFocusScroll(target);
       } else {
         // Le bouton d’origine a disparu ou est désactivé : on reste dans les
         // transactions, sans jamais déplacer le focus sur le décollage.
         const alt = els.stationBody.querySelector('button:not([disabled])');
-        if (alt) alt.focus({ preventScroll: true });
+        if (alt) { alt.focus({ preventScroll: true }); padFocusScroll(alt); }
         else if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
       }
     }
@@ -1866,6 +1910,7 @@
       els.newBtn.textContent = 'Lancer la mission';
     }
     updateSoundLabels();
+    (els.continueBtn.classList.contains('hidden') ? els.newBtn : els.continueBtn).focus({ preventScroll: true });
 
     A.game = {
       state: state, world: world, pad: pad, getStats: getStats, torusDist: torusDist,

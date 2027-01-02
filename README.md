@@ -63,7 +63,7 @@ Les touches sont lues par position physique (`e.code`) : `ZQSD` sur AZERTY et `W
 | Accoster | Bouton de gauche (`X` sur Xbox, `□` sur PlayStation, `Y` sur Nintendo) à portée de Kepler-7 |
 | Remorquage d’urgence | `Y` quand le carburant est épuisé |
 | Pause / reprendre | `Start` |
-| Menus (titre, station, pause) | Stick ou croix pour choisir, `A` pour valider |
+| Menus (titre, station, pause) | Stick ou croix pour choisir (maintien : défilement), `A` pour valider, `B` pour quitter la pause ou la station |
 
 La manette est lue à chaque image ; elle peut être branchée ou débranchée en cours de partie.
 
